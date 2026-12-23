@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A letter for Casey</title>
+<meta name="claude:search" content="An animated ASCII art Christmas card. Tap the envelope to open it, then watch a snowy house and tree draw themselves. Tap to change the lights or open the front door.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b3026">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Christmas">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark}
+html,body{height:100%;margin:0;background:#0b3026;overflow:hidden;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+@media (display-mode:standalone){canvas{height:100vh}}
+canvas:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+dialog{box-sizing:border-box;width:min(92vw,400px);border:2px dashed;padding:20px;background:#0b3026;color:#fff8ea;font:16px/1.45 ui-monospace,Menlo,Consolas,monospace}
+dialog::backdrop{background:#000a}
+dialog h1{font-size:20px;margin:0 0 12px}
+dialog p{margin:6px 0 18px;font-size:14px}
+dialog button{display:block;width:100%;min-height:48px;border:2px solid;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+dialog button:disabled{opacity:.55}
+noscript{position:fixed;inset:30% 24px auto;color:#fff8ea;font:18px/1.5 monospace}
+</style>
+</head>
+<body>
+<canvas id="c" role="button" tabindex="0" aria-label="You have a letter, Casey. Tap to open."></canvas>
+<i id="safe"></i>
+<p id="say" class="sr" aria-live="polite"></p>
+<dialog id="keep" aria-labelledby="keep-title">
+<h1 id="keep-title">Keep this forever &lt;3</h1>
+<button id="keep-video" disabled>Save the video</button>
+<p>Choose Save Video and it lives in your Photos.</p>
+<button id="keep-card" disabled>Save the living card</button>
+<p>One file with everything inside. Open it in a browser on any computer.</p>
+<p id="keep-home"><b>Keep it on your phone:</b> in Safari, tap Share, then Add to Home Screen. It opens full screen, even offline.</p>
+<button id="keep-close">Back to the card</button>
+</dialog>
+<noscript>This letter is alive. Open it in a web browser to see it move.</noscript>
+<script>
+{
+const NAME = 'Casey - Christmas';
+const C = { snow: '#f3f7ee', red: '#ff7566', gold: '#ffd873', green: '#74d492', blue: '#8fd8ff', wall: '#f2dcbc' };
+let lights = 0, door = false;
+
+const scene = {
+  ground: '#0b3026', ink: C.snow, dim: '#8db8a5', accent: C.red, stamp: '/\\',
+  label: 'Merry Christmas, Casey. A snowy ASCII house and a lit tree. Tap to change the lights or open the door.',
+
+  // ---- The words. Keep each line under 46 characters. ----
+  message: ['Casey,', 'In cyberspace, I draw up plans for a living.', 'The best one I ever made', 'is this life with you.', 'Merry Christmas, my love.'],
+  block: [['DRAWN BY', 'your Architect husband'], ['CHECKED BY', 'Santa, 2x'], ['SHEET', '1 of 1']],
+
+  sky(t) {
+    const n = Math.round(cols * rows / 30), s = calm ? 0 : t;
+    for (let i = 0; i < n; i++) {
+      const v = 1.6 + hash(i, 3) * 3;
+      dot(hash(i, 1) * cols + Math.sin(s * 0.7 + i) * 1.4, (hash(i, 2) * rows + s * v) % rows,
+        v > 3.6 ? '*' : v > 2.4 ? '+' : '.', v > 3 ? C.snow : scene.dim);
+    }
+  },
+
+  bulb(i, t) {
+    const set = [C.red, C.gold, C.blue, C.snow], k = calm ? 0 : Math.floor(t * 2.5);
+    if (lights === 0) return set[(i + (hash(i, k) > 0.8 ? 1 : 0)) % 4];     // twinkle
+    if (lights === 1) return set[(i + k) % 4];                             // chase
+    if (lights === 2) return (i + k) % 2 ? C.red : C.snow;                 // candy cane
+    return C.gold;                                                         // warm glow
+  },
+
+  draw(t) {
+    big(0, 'MERRY', C.red); big(5, 'CHRISTMAS', C.snow);
+
+    // House
+    const x = 1, y = 13;
+    put(x + 4, y + 1, '_'.repeat(18), C.snow);
+    for (let k = 0; k < 3; k++) put(x + 3 - k, y + 2 + k, '/' + ' '.repeat(18 + k * 2) + '\\', C.red);
+    put(x, y + 5, '/' + '_'.repeat(24) + '\\', C.red);
+    put(x + 1, y + 6, [...Array(7).fill('|' + ' '.repeat(22) + '|'), '|' + '_'.repeat(22) + '|'], C.wall);
+    put(x + 6, y - 1, [' __ ', '|__|', '|  |', '|__|'], C.wall);
+    for (let i = 0; i < 12; i++) put(x + 2 + i * 2, y + 6, 'o', scene.bulb(i, t));
+    for (const w of [4, 17]) {
+      put(x + w, y + 8, [' ___ ', '|_|_|', '|_|_|'], C.gold);
+      put(x + w, y + 12, ['%@%@%', '@%@%@'], C.green);
+    }
+    put(x + 10, y + 8, [' ____ ', '|    |', '|    |', '|    |', '|   .|', '|____|'], door ? C.gold : C.red);
+    if (door) { put(x + 11, y + 10, ' <3 ', C.red); put(x + 11, y + 11, '\\o/o', C.snow); }
+    else put(x + 12, y + 10, ['()', '""'], (i, j) => j ? C.red : C.green);
+
+    // Chimney smoke
+    if (!calm && t > 2.6) for (let k = 0; k < 4; k++) {
+      const a = (t * 0.7 + k / 4) % 1;
+      put(x + 7 + Math.round(Math.sin(a * 5 + k) + a * 3), y - 2 - Math.floor(a * 3), a < 0.5 ? '(' : '~', scene.dim);
+    }
+
+    // Tree
+    const tx = 37, half = [1, 2, 3, 2, 4, 5, 6, 4, 6, 8, 9];
+    put(tx, y, calm || t % 1 < 0.6 ? '*' : '+', C.gold);
+    half.forEach((h, r) => {
+      let s = '/';
+      for (let i = 1; i < h * 2; i++) s += hash(i, r + 9) > 0.76 ? 'o' : "'.,~"[Math.floor(hash(r, i) * 4)];
+      s += '\\';
+      put(tx - h, y + 1 + r, s, (i, j, c) => c === 'o' ? scene.bulb(i * 3 + r, t) : C.green);
+    });
+    put(tx - 1, y + 12, ['| |', '|_|'], C.wall);
+    put(tx - 9, y + 12, [' _\\/_ ', '|_||_|'], C.red);
+    put(tx + 3, y + 12, [' _\\/_ ', '|_||_|'], C.blue);
+
+    // Snowy ground
+    put(0, y + 14, '~-~~-~~~-~~-~~~~-~~-~~~-~~-~~~~-~~-~~~-~~-~~~~-~', C.snow);
+
+    if (t > 2.8) {
+      type(29, scene.message, t - 2.8, C.snow);
+      if (t > 3.6 + typed(scene.message)) mid(36, door ? '[ tap for more lights ]' : '[ tap the front door ]', C.gold);
+    }
+  },
+
+  tap(x, y) {
+    if (x >= 9 && x <= 19 && y >= 20 && y <= 28) door = !door;
+    else lights = (lights + 1) % 4;
+  }
+};
+
+// Shared engine: a grid of plain ASCII characters drawn on a canvas.
+// The art lives in a 48 x 42 block; sky effects fill the rest of the screen.
+const W = 48, H = 42;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cols, rows, ox, oy, px, py, cw, ch, buf, ink, washes, inset = null, filming = false;
+let stage = 'mail', t0 = 0, now = 0, prog = 9;
+
+const hash = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
+
+function size() {
+  const d = Math.min(devicePixelRatio || 1, 3), w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w * d; cv.height = h * d;
+  g.setTransform(d, 0, 0, d, 0, 0);
+  // Keep the art clear of the notch and home bar, and let tall phones stretch the rows a little.
+  const s = getComputedStyle(document.getElementById('safe'));
+  const [top, bottom] = inset || [parseFloat(s.paddingTop) || 0, parseFloat(s.paddingBottom) || 0];
+  const room = h - top - bottom - 8;
+  cw = Math.min((w - 8) / W, room / (H * 1.9)); ch = Math.min(cw * 2.2, room / H);
+  const left = (w - W * cw) / 2, up = top + 4 + (room - H * ch) / 2;
+  ox = Math.ceil(left / cw); oy = Math.ceil(up / ch);
+  px = left - ox * cw; py = up - oy * ch;
+  cols = W + ox * 2; rows = oy + H + Math.ceil((h - up - H * ch) / ch);
+  g.font = `600 ${cw / 0.602}px ui-monospace, Menlo, Consolas, "Courier New", monospace`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+}
+
+// One character anywhere on the screen (screen grid, not art grid).
+function dot(x, y, c, color) {
+  x = Math.round(x); y = Math.round(y);
+  if (x < 0 || y < 0 || x >= cols || y >= rows) return;
+  buf[y * cols + x] = c; ink[y * cols + x] = color;
+}
+
+// A string or list of lines in the art grid. Hides whatever is behind it, and
+// while the card is being drafted shows pencil marks before the final character.
+function put(x, y, lines, color) {
+  [].concat(lines).forEach((s, j) => {
+    const a = s.search(/\S/), b = s.trimEnd().length;
+    if (a < 0) return;
+    for (let i = a; i < b; i++) {
+      const X = x + i, Y = y + j, key = (H - Y) / H * 0.85 + hash(X, Y) * 0.15;
+      if (key > prog) continue;
+      const wet = key > prog - 0.12 && s[i] !== ' ';
+      dot(X + ox, Y + oy, wet ? '+-|.'[Math.floor(hash(Y, X) * 4)] : s[i],
+        wet ? scene.dim : typeof color === 'function' ? color(i, j, s[i]) : color);
+    }
+  });
+}
+// A soft block of light behind the characters.
+const wash = (x, y, w, h, color, alpha) => washes.push([x, y, w, h, color, alpha]);
+// Keeps snow and confetti from touching a line of text.
+const clear = (x, y, n) => { for (let i = -2; i < n + 2; i++) dot(x + i + ox, y + oy, ' '); };
+const mid = (y, s, color) => { const x = Math.floor((W - s.length) / 2); clear(x, y, s.length); put(x, y, s, color); };
+
+// Block lettering, four rows high. '/' separates the rows.
+const FONT = {
+  A: ' ## /#  #/####/#  #', B: '### /### /#  #/### ', C: ' ###/#   /#   / ###', D: '### /#  #/#  #/### ',
+  E: '####/### /#   /####', H: '#  #/####/#  #/#  #', I: '###/ # / # /###', M: '#   #/## ##/# # #/#   #',
+  P: '### /#  #/### /#   ', R: '### /#  #/### /#  #', S: ' ###/##  /  ##/### ', T: '#####/  #  /  #  /  #  ', V: '#   #/#   #/ # # /  #  ',
+  Y: '#  #/#  #/ ## / ## '
+};
+function big(y, s, color) {
+  const rows4 = [0, 1, 2, 3].map(r => [...s].map(c => FONT[c].split('/')[r]).join(' '));
+  put(Math.floor((W - rows4[0].length) / 2), y, rows4, color);
+}
+
+// Typewriter text.
+function type(y, lines, t, color) {
+  let left = calm ? 1e9 : Math.floor(t * 20);
+  lines.forEach((s, j) => {
+    if (left <= 0) return;
+    const x = Math.floor((W - s.length) / 2), part = s.slice(0, left);
+    clear(x, y + j, s.length);
+    put(x, y + j, part + (left < s.length && now % 0.6 < 0.4 ? '_' : ''), color);
+    left -= s.length + 6;
+  });
+}
+const typed = lines => calm ? 0 : lines.reduce((n, s) => n + s.length + 6, 0) / 20;
+
+// The architect's title block along the bottom edge.
+function block(cells) {
+  const w = [24, 13, 7], bar = '+' + w.map(n => '-'.repeat(n)).join('+') + '+';
+  const row = k => '|' + cells.map((c, i) => (' ' + c[k]).padEnd(w[i])).join('|') + '|';
+  put(0, 38, [bar, row(0), row(1), bar], (i, j, c) => c === '|' || j % 3 === 0 ? scene.dim : hinting() && i > 39 ? scene.accent : j === 2 ? scene.ink : scene.dim);
+}
+
+function envelope(t) {
+  const x = 6, w = 36, y = 16, h = 13, open = stage === 'open' ? t : -1;
+  const line = (l, m, r) => l + m.repeat(w - 2) + r;
+  if (stage === 'mail') {
+    type(9, ['You have a letter.'], t, scene.ink);
+    if (calm || t > 1.4 && t % 1.4 < 1) mid(33, '[ tap to open ]', scene.accent);
+  }
+  const bob = stage === 'mail' && !calm ? Math.round(Math.sin(t * 2) * 0.6) : 0, Y = y + bob;
+  // The flap, folded up behind the letter once it is open.
+  if (open > 0.3) for (let k = 0; k < 6; k++) {
+    const a = 1 + k * 3;
+    put(x + a, Y - 1 - k, '/' + ' '.repeat(w - 2 * a - 2) + '\\', scene.dim);
+  }
+  if (open > 0.5) {
+    const up = Math.min(9, Math.floor((open - 0.5) * 14));
+    for (let k = 0; k <= up; k++) put(x + 4, Y - k, k === up ? '.' + '-'.repeat(w - 10) + '.' : '|' + (k % 2 ? ' ' + '~'.repeat(w - 14) + '   ' : ' '.repeat(w - 10)) + '|', scene.ink);
+  }
+  put(x, Y, [line('.', '-', '.'), ...Array(h - 2).fill(line('|', ' ', '|')), line("'", '-', "'")], scene.ink);
+  if (open < 0) {
+    for (let k = 0; k < 5; k++) {
+      const a = 1 + k * 3;
+      put(x + a, Y + 1 + k, '`.', scene.dim); put(x + w - a - 2, Y + 1 + k, ".'", scene.dim);
+    }
+    put(x + 16, Y + 5, '.--.', scene.accent); put(x + 16, Y + 6, '|<3|', scene.accent); put(x + 16, Y + 7, "'--'", scene.accent);
+  }
+  put(x + 4, Y + 10, 'To: Casey', scene.ink);
+  put(x + w - 7, Y + 9, ['.--.', '|' + scene.stamp + '|', "'--'"], scene.accent);
+}
+
+function frame() {
+  if (!(cols > 0 && rows > 0)) return;     // not measured yet, or no visible area
+  buf = new Array(cols * rows).fill(' '); ink = []; washes = [];
+  const t = now - t0;
+  prog = 9;
+  scene.sky(now);
+  if (stage === 'open' && t > (calm ? 0.1 : 1.5)) { stage = 'card'; t0 = now; }
+  if (stage === 'card') {
+    const s = now - t0;
+    prog = calm ? 9 : s / 2.6;
+    scene.draw(s);
+    block(hinting() ? [scene.block[0], scene.block[1], ['KEEP', '[ <3]']] : scene.block);
+  } else envelope(t);
+  const ground = scene.ground;
+  if (ground !== shade) {
+    shade = document.documentElement.style.background = document.body.style.background = keep.style.background = ground;
+    document.querySelector('meta[name=theme-color]').content = ground;
+  }
+  g.fillStyle = ground; g.fillRect(0, 0, cv.clientWidth, cv.clientHeight);
+  for (const [x, y, w, h, color, alpha] of washes) {
+    g.globalAlpha = alpha; g.fillStyle = color;
+    g.fillRect(px + (x + ox) * cw, py + (y + oy) * ch, w * cw, h * ch);
+    g.globalAlpha = 1;
+  }
+  for (let i = 0; i < buf.length; i++) if (buf[i] !== ' ') {
+    g.fillStyle = ink[i];
+    if (buf[i] === '#') {                  // lettering gets a soft fill so words read at a glance
+      g.globalAlpha = 0.38;
+      g.fillRect(px + (i % cols) * cw, py + Math.floor(i / cols) * ch, cw + 0.5, ch + 0.5);
+      g.globalAlpha = 1;
+    }
+    g.fillText(buf[i], px + (i % cols + 0.5) * cw, py + (Math.floor(i / cols) + 0.5) * ch);
+  }
+}
+
+function tap(x, y) {
+  if (stage === 'mail') {
+    // iPads, Android and any iPhone that allows it go full screen here; others ignore this.
+    if (!filming && matchMedia('(pointer: coarse)').matches) document.documentElement.requestFullscreen?.().catch(() => {});
+    stage = 'open'; t0 = now;
+    cv.setAttribute('aria-label', scene.label);
+    document.getElementById('say').textContent = scene.message.join(' ');
+  } else if (stage === 'card' && (calm || now - t0 > 2.8)) {
+    if (canKeep && x >= 38 && y >= 38) openKeep();
+    else scene.tap(x, y, now - t0);
+  }
+}
+cv.addEventListener('click', e => {
+  const r = cv.getBoundingClientRect();
+  tap((e.clientX - r.left - px) / cw - ox, (e.clientY - r.top - py) / ch - oy);
+});
+cv.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(W / 2, 22); }
+});
+
+let last = -1;
+function loop(ms) {
+  if (filming) return;
+  requestAnimationFrame(loop);
+  if (ms - last < 60) return;              // about 15 frames a second suits ASCII
+  now += last < 0 ? 0 : Math.min((ms - last) / 1000, 0.25);
+  last = ms; frame();
+}
+// ---- The secret keepsake, behind the last cell of the title block ----
+// It needs a real web address: not a saved file, and not a preview inside another page.
+const keep = document.getElementById('keep'), $ = id => document.getElementById(id);
+const canKeep = location.protocol.startsWith('http') && self === top;
+const hinting = () => canKeep && !filming && now - t0 > 24;
+let shade, files;
+
+function openKeep() {
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('keep-home').hidden = true;
+  keep.showModal();
+  files ||= [['keep-video', 'card.mp4', NAME + '.mp4', 'video/mp4'], ['keep-card', './', NAME + '.html', 'text/html']].map(async ([id, url, name, mime]) => {
+    const b = $(id), label = b.textContent;
+    try {
+      b.textContent = 'Getting it ready...';
+      const r = await fetch(url);
+      if (!r.ok) throw r.status;
+      const file = new File([await r.blob()], name, { type: mime });
+      b.onclick = () => save(file); b.disabled = false; b.textContent = label;
+    } catch { b.textContent = 'Not available right now'; files = null; }
+  });
+}
+// The share sheet on phones, a plain download on computers.
+async function save(file) {
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+$('keep-close').onclick = () => keep.close();
+if (canKeep && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.storage?.persist?.().catch(() => {});
+}
+
+new ResizeObserver(() => { size(); frame(); }).observe(cv);
+requestAnimationFrame(loop);
+
+
+}
+</script>
+</body>
+</html>
