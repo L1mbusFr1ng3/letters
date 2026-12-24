@@ -65,7 +65,7 @@ const scene = {
   ink: C.snow, accent: C.gold, stamp: '**',
   label: 'Merry Christmas Eve, Casey. A cutaway of a cozy home with a tree, a lit menorah and stockings by the fire. Tap to bring the morning.',
   message: eve,
-  get block() { return [['DRAWN BY', 'your Architect husband'], [dawn() > 0.5 ? 'TODAY' : 'TOMORROW', 'all handled'], ['SHEET', '1 of 1']]; },
+  get block() { return [['CREATED BY', 'your person'], [dawn() > 0.5 ? 'TODAY' : 'TOMORROW', 'all handled'], ['SHEET', '1 of 1']]; },
 
   sky(t) {
     const n = Math.round(cols * rows / 34), s = calm ? 0 : t;
@@ -339,7 +339,7 @@ function loop(ms) {
 // It needs a real web address: not a saved file, and not a preview inside another page.
 const keep = document.getElementById('keep'), $ = id => document.getElementById(id);
 const canKeep = location.protocol.startsWith('http') && self === top;
-const hinting = () => canKeep && !filming && now - t0 > 24;
+const hinting = () => canKeep && !filming;   // the video keeps its plain sheet number
 let shade, files;
 
 function openKeep() {

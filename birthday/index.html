@@ -59,8 +59,8 @@ const scene = {
   label: 'Happy Birthday, Casey. An ASCII cake with five lit candles. Tap to blow each one out.',
 
   // ---- The words. Keep each line under 46 characters. ----
-  message: ['Casey,', 'Five candles, one for each letter', 'of my favorite name.', 'Every plan I draw starts with you.', 'Happy birthday, my love.'],
-  block: [['DRAWN BY', 'your Architect husband'], ['AGE', 'encrypted'], ['SHEET', '1 of 1']],
+  message: ['Casey,', 'Five candles, one for each letter', 'of my favorite name.', 'Every plan I make starts with you.', 'Happy birthday, my love.'],
+  block: [['CREATED BY', 'your cyber ninja'], ['AGE', 'encrypted'], ['SHEET', '1 of 1']],
 
   sky(t) {
     const s = calm ? 0 : t, n = Math.round(cols * rows / (wish ? 22 : 70));
@@ -315,7 +315,7 @@ function loop(ms) {
 // It needs a real web address: not a saved file, and not a preview inside another page.
 const keep = document.getElementById('keep'), $ = id => document.getElementById(id);
 const canKeep = location.protocol.startsWith('http') && self === top;
-const hinting = () => canKeep && !filming && now - t0 > 24;
+const hinting = () => canKeep && !filming;   // the video keeps its plain sheet number
 let shade, files;
 
 function openKeep() {

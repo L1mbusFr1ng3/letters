@@ -57,7 +57,7 @@ const scene = {
 
   // ---- The words. Keep each line under 46 characters. ----
   message: ['Casey,', 'In cyberspace, I draw up plans for a living.', 'The best one I ever made', 'is this life with you.', 'Merry Christmas, my love.'],
-  block: [['DRAWN BY', 'your Architect husband'], ['CHECKED BY', 'Santa, 2x'], ['SHEET', '1 of 1']],
+  block: [['CREATED BY', 'your Architect'], ['CHECKED BY', 'Santa, 2x'], ['SHEET', '1 of 1']],
 
   sky(t) {
     const n = Math.round(cols * rows / 30), s = calm ? 0 : t;
@@ -312,7 +312,7 @@ function loop(ms) {
 // It needs a real web address: not a saved file, and not a preview inside another page.
 const keep = document.getElementById('keep'), $ = id => document.getElementById(id);
 const canKeep = location.protocol.startsWith('http') && self === top;
-const hinting = () => canKeep && !filming && now - t0 > 24;
+const hinting = () => canKeep && !filming;   // the video keeps its plain sheet number
 let shade, files;
 
 function openKeep() {
