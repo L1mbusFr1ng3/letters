@@ -140,8 +140,11 @@ const scene = {
     put(37, 23, ['.------.', ' |    |', ' |    |'], C.wood);
 
     if (day) {
-      type(29, morning, now - flip - 2.2, C.snow);
-      if (now - flip > 3 + typed(morning)) mid(36, '[ tap for Christmas Eve ]', C.gold);
+      const s = now - flip - 2.2, hello = ['Good morning,'], rest = morning.slice(1), a = typed(hello), b = a + drawn('my love');
+      type(28, hello, s, C.snow);
+      outline(29, 'my love', s - a, C.gold);
+      type(34, rest, s - b, C.snow);
+      if (s > 0.8 + b + typed(rest)) mid(37, '[ tap for Christmas Eve ]', C.gold);
     } else if (t > 2.8) {
       type(28, eve, t - 2.8, C.snow);
       if (scene.ready(t)) mid(36, '[ tap for Christmas morning ]', C.gold);
@@ -235,6 +238,21 @@ function type(y, lines, t, color) {
   });
 }
 const typed = lines => calm ? 0 : lines.reduce((n, s) => n + s.length + 6, 0) / 20;
+
+// Outlined lettering for a greeting, five rows high, written from left to right.
+const LINES = {
+  C: ['  ___ ', ' / __|', '| (__ ', ' \\___|', ''], a: ['', ' __ _ ', '/ _` |', '\\__,_|', ''],
+  s: ['', ' ___', '(_-<', '/__/', ''], e: ['', ' ___ ', '/ -_)', '\\___|', ''],
+  y: ['', ' _  _ ', '| || |', ' \\_, |', ' |__/ '], ',': ['', '', ' _ ', '( )', '|/ '],
+  m: ['', ' _ __  ', "| '  \\ ", '|_|_|_|', ''], l: [' _ ', '| |', '| |', '|_|', ''],
+  o: ['', ' ___ ', '/ _ \\', '\\___/', ''], v: ['', '_   _', '\\ V /', ' \\_/ ', ''], ' ': ['  ', '', '', '', '']
+};
+const outlined = s => [0, 1, 2, 3, 4].map(r => [...s].map(c => LINES[c][r].padEnd(Math.max(...LINES[c].map(q => q.length)))).join(' '));
+function outline(y, s, t, color) {
+  const art = outlined(s), n = art[0].length, x = Math.floor((W - n) / 2), shown = calm ? n : Math.max(0, Math.floor(t * 20));
+  if (shown) art.forEach((q, j) => { clear(x, y + j, n); put(x, y + j, q.slice(0, shown), color); });
+}
+const drawn = s => calm ? 0 : outlined(s)[0].length / 20;
 
 // The architect's title block along the bottom edge.
 function block(cells) {
@@ -367,7 +385,15 @@ async function save(file) {
 }
 $('keep-close').onclick = () => keep.close();
 if (canKeep && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Save the offline copy, trying again if the signal drops partway.
+  const store = tries => {
+    const again = () => tries && setTimeout(store, 4000, tries - 1);
+    navigator.serviceWorker.register('sw.js').then(r => {
+      const w = r.installing;
+      w?.addEventListener('statechange', () => w.state === 'redundant' && again());
+    }).catch(again);
+  };
+  store(5);
   navigator.storage?.persist?.().catch(() => {});
 }
 

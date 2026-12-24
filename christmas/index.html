@@ -56,7 +56,7 @@ const scene = {
   label: 'Merry Christmas, Casey. A snowy ASCII house and a lit tree. Tap to change the lights or open the door.',
 
   // ---- The words. Keep each line under 46 characters. ----
-  message: ['Casey,', 'In cyberspace, I draw up plans for a living.', 'The best one I ever made', 'is this life with you.', 'Merry Christmas, my love.'],
+  message: ['Casey,', 'In cyberspace, I draw up plans for a living.', 'The best plan I ever made', 'is this life with you.', 'Merry Christmas, my love.'],
   block: [['CREATED BY', 'your Architect'], ['CHECKED BY', 'Santa, 2x'], ['SHEET', '1 of 1']],
 
   sky(t) {
@@ -80,7 +80,7 @@ const scene = {
     big(0, 'MERRY', C.red); big(5, 'CHRISTMAS', C.snow);
 
     // House
-    const x = 1, y = 13;
+    const x = 1, y = 12;
     put(x + 4, y + 1, '_'.repeat(18), C.snow);
     for (let k = 0; k < 3; k++) put(x + 3 - k, y + 2 + k, '/' + ' '.repeat(18 + k * 2) + '\\', C.red);
     put(x, y + 5, '/' + '_'.repeat(24) + '\\', C.red);
@@ -98,7 +98,7 @@ const scene = {
     // Chimney smoke
     if (!calm && t > 2.6) for (let k = 0; k < 4; k++) {
       const a = (t * 0.7 + k / 4) % 1;
-      put(x + 7 + Math.round(Math.sin(a * 5 + k) + a * 3), y - 2 - Math.floor(a * 3), a < 0.5 ? '(' : '~', scene.dim);
+      put(x + 7 + Math.round(Math.sin(a * 5 + k) + a * 3), y - 2 - Math.floor(a * 2), a < 0.5 ? '(' : '~', scene.dim);
     }
 
     // Tree
@@ -118,8 +118,10 @@ const scene = {
     put(0, y + 14, '~-~~-~~~-~~-~~~~-~~-~~~-~~-~~~~-~~-~~~-~~-~~~~-~', C.snow);
 
     if (t > 2.8) {
-      type(29, scene.message, t - 2.8, C.snow);
-      if (t > 3.6 + typed(scene.message)) mid(36, door ? '[ tap for more lights ]' : '[ tap the front door ]', C.gold);
+      const [name, ...rest] = scene.message, wait = drawn(name);
+      outline(27, name, t - 2.8, C.gold);
+      type(32, rest, t - 2.8 - wait, C.snow);
+      if (t > 3.6 + wait + typed(rest)) mid(37, door ? '[ tap for more lights ]' : '[ tap the front door ]', C.gold);
     }
   },
 
@@ -208,6 +210,21 @@ function type(y, lines, t, color) {
   });
 }
 const typed = lines => calm ? 0 : lines.reduce((n, s) => n + s.length + 6, 0) / 20;
+
+// Outlined lettering for a greeting, five rows high, written from left to right.
+const LINES = {
+  C: ['  ___ ', ' / __|', '| (__ ', ' \\___|', ''], a: ['', ' __ _ ', '/ _` |', '\\__,_|', ''],
+  s: ['', ' ___', '(_-<', '/__/', ''], e: ['', ' ___ ', '/ -_)', '\\___|', ''],
+  y: ['', ' _  _ ', '| || |', ' \\_, |', ' |__/ '], ',': ['', '', ' _ ', '( )', '|/ '],
+  m: ['', ' _ __  ', "| '  \\ ", '|_|_|_|', ''], l: [' _ ', '| |', '| |', '|_|', ''],
+  o: ['', ' ___ ', '/ _ \\', '\\___/', ''], v: ['', '_   _', '\\ V /', ' \\_/ ', ''], ' ': ['  ', '', '', '', '']
+};
+const outlined = s => [0, 1, 2, 3, 4].map(r => [...s].map(c => LINES[c][r].padEnd(Math.max(...LINES[c].map(q => q.length)))).join(' '));
+function outline(y, s, t, color) {
+  const art = outlined(s), n = art[0].length, x = Math.floor((W - n) / 2), shown = calm ? n : Math.max(0, Math.floor(t * 20));
+  if (shown) art.forEach((q, j) => { clear(x, y + j, n); put(x, y + j, q.slice(0, shown), color); });
+}
+const drawn = s => calm ? 0 : outlined(s)[0].length / 20;
 
 // The architect's title block along the bottom edge.
 function block(cells) {
@@ -340,7 +357,15 @@ async function save(file) {
 }
 $('keep-close').onclick = () => keep.close();
 if (canKeep && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Save the offline copy, trying again if the signal drops partway.
+  const store = tries => {
+    const again = () => tries && setTimeout(store, 4000, tries - 1);
+    navigator.serviceWorker.register('sw.js').then(r => {
+      const w = r.installing;
+      w?.addEventListener('statechange', () => w.state === 'redundant' && again());
+    }).catch(again);
+  };
+  store(5);
   navigator.storage?.persist?.().catch(() => {});
 }
 

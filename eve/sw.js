@@ -1,5 +1,5 @@
 // Keeps a full copy of this card on the device, so it opens offline and outlives the website.
-const CACHE = 'eve-0e77511632', FILES = ["./", "manifest.webmanifest", "icon-180.png", "icon-512.png", "card.mp4"];
+const CACHE = 'eve-737b61622f', FILES = ["./", "manifest.webmanifest", "icon-180.png", "icon-512.png", "card.mp4"];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(keys => Promise.all(keys.filter(k => k.startsWith('eve-') && k !== CACHE).map(k => caches.delete(k))))
